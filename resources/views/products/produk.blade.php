@@ -102,12 +102,15 @@
                         class="border border-default-200 rounded-xl overflow-hidden duration-500 hover:border-primary relative">
                         <div class="p-4">
                             <div class="relative">
-                                {{-- <div class="absolute top-0 start-0">
-                            <span class="inline-flex items-center gap-1.5 py-1 px-4 rounded-lg text-sm font-medium bg-primary/10 text-primary">Sale</span>
-                        </div>
-                        <div class="absolute top-0 end-0">
-                            <span class="inline-flex items-center gap-1.5 py-1 px-4 rounded-lg text-sm font-medium bg-red-500/10 text-red-500">Hot</span>
-                        </div> --}}
+                                {{-- Badge Promo 12.12 --}}
+                                @if($item->activePromotionItem)
+                                    <div class="absolute top-0 start-0 z-10">
+                                        <span class="inline-flex items-center gap-1.5 py-1 px-4 rounded-lg text-sm font-bold bg-red-600 text-white shadow-lg shadow-red-500/30">
+                                            {{ $item->activePromotionItem->promotion->name }}
+                                        </span>
+                                    </div>
+                                @endif
+
                                 <img src="{{ $item->variantImage->first() ? asset('storage/' . $item->variantImage->first()->image_path) : ($item->product->foto_path ? asset('storage/' . $item->product->foto_path) : asset('images/no-image.png')) }}"
                                     class="w-full h-full">
                             </div>
@@ -139,27 +142,21 @@
                                 </div>
                             </div>
                             <div class="flex items-center justify-between gap-2 mb-4">
-                                {{-- <span class="flex items-center gap-2">
-                                    <span
-                                        class="h-5 w-5 inline-flex items-center justify-center bg-primary text-white rounded-full"><i
-                                            class="ti ti-star-filled text-sm"></i></span>
-                                    <span class="text-sm text-default-950 from-inherit">4.5</span>
-                                </span> --}}
-                                {{--
-                        <div class="relative z-10 inline-flex justify-between border border-default-200 p-1 rounded-full" data-hs-input-number="">
-                            <button class="shrink bg-default-200 text-default-800 rounded-full h-6 w-6 text-sm inline-flex items-center justify-center" type="button" data-hs-input-number-decrement="">
-                                <i class="ti ti-minus"></i>
-                            </button>
-                            <input type="number" class="w-8 border-0 text-sm text-center text-default-800 focus:ring-0 p-0 bg-transparent" value="1" data-hs-input-number-input="">
-                            <button class="shrink bg-default-200 text-default-800 rounded-full h-6 w-6 text-sm inline-flex items-center justify-center" type="button" data-hs-input-number-increment="">
-                                <i class="ti ti-plus"></i>
-                            </button>
-                        </div> --}}
+                                
                             </div>
                             <div class="flex items-center justify-between gap-2">
-                                <h4
-                                    class="font-semibold text-primary font-size: var(--text-xs) line-height: var(--text-xs--line-height)">
-                                    Rp {{ number_format($item->selling_price, 0, ',', '.') }}</h4>
+                                <div class="flex flex-col">
+                                    @if($item->activePromotionItem)
+                                        <span class="text-xs text-default-400 line-through">Rp {{ number_format($item->selling_price, 0, ',', '.') }}</span>
+                                        <h4 class="font-bold text-red-600 text-lg">
+                                            Rp {{ number_format($item->activePromotionItem->discount_price, 0, ',', '.') }}
+                                        </h4>
+                                    @else
+                                        <h4 class="font-semibold text-primary font-size: var(--text-xs) line-height: var(--text-xs--line-height)">
+                                            Rp {{ number_format($item->selling_price, 0, ',', '.') }}
+                                        </h4>
+                                    @endif
+                                </div>
                                     <form action="{{ route('addtocart', $item->id) }}" method="post">
                                         @csrf
                                         <button {{ $totalStock <= 0 ? 'disabled' : '' }}

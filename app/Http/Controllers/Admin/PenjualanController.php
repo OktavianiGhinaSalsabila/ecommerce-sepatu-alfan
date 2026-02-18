@@ -8,7 +8,8 @@ use Illuminate\Http\Request;
 
 class PenjualanController extends Controller
 {
-    public function index(){
+    public function index()
+    {
         $penjualans = Penjualan::with('user')->orderBy('created_at', 'desc')->get();
         return view('admin.penjualan.index', compact('penjualans'));
     }
@@ -16,7 +17,8 @@ class PenjualanController extends Controller
     public function updateStatus(Request $request, Penjualan $penjualan)
     {
         $request->validate([
-            'status' => 'required|in:pending,paid,processing,shipped,completed,cancelled',
+            'status' => 'required|in:pending,processing,shipped,completed,cancelled',
+            'alasan' => 'nullable|string|required_if:status,cancelled',
         ]);
 
         $oldStatus = $penjualan->status;
@@ -32,12 +34,16 @@ class PenjualanController extends Controller
             }
         }
 
-        $penjualan->update(['status' => $newStatus]);
+        $penjualan->update([
+            'status' => $newStatus,
+            'alasan' => $newStatus === 'cancelled' ? $request->alasan : null,
+        ]);
 
         return redirect()->back()->with('success', 'Status penjualan berhasil diperbarui.');
     }
 
-    public function show($id){
+    public function show($id)
+    {
         $penjualan = Penjualan::with(['user', 'details.productVariant.product', 'details.productVariant.variantImage', 'address', 'payment'])->findOrFail($id);
         return view('admin.penjualan.show', compact('penjualan'));
     }

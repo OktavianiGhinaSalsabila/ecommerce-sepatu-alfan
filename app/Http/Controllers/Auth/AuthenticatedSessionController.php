@@ -29,11 +29,12 @@ class AuthenticatedSessionController extends Controller
 
     public function store(LoginRequest $request)
     {
-        $request->authenticate();
+        //saat user mengirim form login...
+        $request->authenticate(); 
 
         $request->session()->regenerate();
 
-        $user = Auth::user();
+        $user = Auth::user(); 
 
         if ($user->hasRole('admin')) {
             return redirect()->intended(route('admin.dashboard'));

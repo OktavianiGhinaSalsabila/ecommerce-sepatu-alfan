@@ -74,26 +74,37 @@
                                                          </p>
                                                     </div>
 
-                                                    <div class="mt-auto">
-                                                        <h5 class="text-lg font-medium text-default-800">Rp
-                                                            {{ number_format($item->productVariant->selling_price, 0, ',', '.') }}
-                                                        </h5>
+                                                    <div class="mt-auto mb-3">
+                                                        @if($item->productVariant->activePromotionItem)
+                                                            <div class="flex flex-col">
+                                                                <span class="text-sm text-default-400 line-through">
+                                                                    Rp {{ number_format($item->productVariant->selling_price, 0, ',', '.') }}
+                                                                </span>
+                                                                <h5 class="text-lg font-bold text-red-600">
+                                                                    Rp {{ number_format($item->productVariant->activePromotionItem->discount_price, 0, ',', '.') }}
+                                                                </h5>
+                                                                <span class="inline-flex w-fit items-center gap-1 px-2 py-0.5 mt-1 rounded text-xs font-bold bg-red-100 text-red-600">
+                                                                    {{ $item->productVariant->activePromotionItem->promotion->name }}
+                                                                </span>
+                                                            </div>
+                                                        @else
+                                                            <h5 class="text-lg font-medium text-default-800">
+                                                                Rp {{ number_format($item->productVariant->selling_price, 0, ',', '.') }}
+                                                            </h5>
+                                                        @endif
                                                     </div>
 
                                                     <div class="grow flex items-center gap-4">
                                                         <div class="flex gap-1.5">
-                                                            <button><i class="ti ti-star-filled text-yellow-400"></i>
-                                                            </button>
-                                                            <button><i class="ti ti-star-filled text-yellow-400"></i>
-                                                            </button>
-                                                            <button><i class="ti ti-star-filled text-yellow-400"></i>
-                                                            </button>
-                                                            <button><i class="ti ti-star-filled text-yellow-400"></i>
-                                                            </button>
-                                                            <button><i class="ti ti-star-filled text-yellow-400"></i>
-                                                            </button>
+                                                            @php
+                                                                $avgRating = $item->productVariant->product->ulasan_approved_avg_rating ?? 0;
+                                                                $reviewCount = $item->productVariant->product->ulasan_approved_count ?? 0;
+                                                            @endphp
+                                                            @for($i = 1; $i <= 5; $i++)
+                                                                <i class="ti ti-star-filled {{ $i <= round($avgRating) ? 'text-yellow-400' : 'text-default-300' }}"></i>
+                                                            @endfor
                                                         </div>
-                                                        <h6 class="text-xs font-medium text-default-900">(98)</h6>
+                                                        <h6 class="text-xs font-medium text-default-900">{{ number_format($avgRating, 1) }} ({{ $reviewCount }} Ulasan)</h6>
                                                     </div><!-- end ratings -->
 
                                                     <div class="shrink flex items-center gap-2">
@@ -134,8 +145,14 @@
                                                     {{-- <i class="h-6 w-6 ms-auto text-default-800 hover:fill-red-500 hover:stroke-red-500"
                                                 data-lucide="heart"></i> --}}
                                                     <div class="mt-auto">
+                                                        @php
+                                                            $price = $item->productVariant->activePromotionItem 
+                                                                ? $item->productVariant->activePromotionItem->discount_price 
+                                                                : $item->productVariant->selling_price;
+                                                            $subtotal = $price * $item->quantity;
+                                                        @endphp
                                                         <h5 class="text-lg font-medium text-default-800">Rp
-                                                            {{ number_format($item->price, 0, ',', '.') }}</h5>
+                                                            {{ number_format($subtotal, 0, ',', '.') }}</h5>
                                                     </div>
                                                 </div>
                                             </div>

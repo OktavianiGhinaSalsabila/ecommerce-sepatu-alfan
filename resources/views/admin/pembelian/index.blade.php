@@ -115,7 +115,7 @@
                                         <a href="{{ route('pembelian.show', $item->id) }}"
                                             class="inline-flex items-center justify-center h-9 w-9 rounded-full bg-default-100 border border-default-200 text-default-900 transition-all duration-200 hover:border-primary hover:bg-primary hover:text-white"
                                             title="Detail">
-                                            <i class="ti ti-eye text-lg"></i>
+                                            <i class="ti ti-alert-circle text-lg"></i>
                                         </a>
 
                                         <!-- Delete Button (only if not received) -->

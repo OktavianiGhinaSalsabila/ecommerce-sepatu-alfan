@@ -118,8 +118,23 @@
                                     class="text-default-400">{{ ucwords($productVariant->product->brand->nama_brand) }}</span>
                             </h6>
 
-                            <h3 class="mb-4 font-semibold text-3xl text-default-800 mt-4">
-                                Rp {{ number_format($productVariant->selling_price, 0, ',', '.') }}
+                            <h3 class="mb-4 font-semibold text-3xl text-default-800 mt-4 flex items-center gap-3">
+                                @if($productVariant->activePromotionItem)
+                                    <div class="flex flex-col">
+                                        <span class="text-lg text-default-400 line-through">
+                                            Rp {{ number_format($productVariant->selling_price, 0, ',', '.') }}
+                                        </span>
+                                        <span class="text-red-600 font-bold">
+                                            Rp {{ number_format($productVariant->activePromotionItem->discount_price, 0, ',', '.') }}
+                                        </span>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1.5 py-1 px-3 rounded-lg text-sm font-bold bg-red-600 text-white shadow-lg shadow-red-500/30">
+                                        <i class="ti ti-ticket"></i> 12.12
+                                    </span>
+                                @else
+                                    Rp {{ number_format($productVariant->selling_price, 0, ',', '.') }}
+                                @endif
+
                                 @if($productVariant->quantity > 0)
                                     <span class="inline-flex items-center justify-center align-middle bg-green-600/20 text-green-600 py-1 px-2 ms-2 rounded text-xs font-medium">
                                         Stok: {{ $productVariant->quantity }}

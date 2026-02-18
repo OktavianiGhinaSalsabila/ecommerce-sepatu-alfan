@@ -11,22 +11,31 @@ use Illuminate\Support\Facades\Auth;
 
 class CartController extends Controller
 {
-    public function cart(){
+    public function cart()
+    {
 
         // menampilkan barang dikeranjang berdasarkan user
         $user_id = auth()->user()->id;
 
-        $cart = Cart::with('user', 'productVariant.variantImage', 'productVariant.product')
-                ->where('user_id', $user_id)->get();
+        $cart = Cart::with([
+            'user',
+            'productVariant.variantImage',
+            'productVariant.activePromotionItem',
+            'productVariant.product' => function ($query) {
+                $query->withAvg('ulasanApproved', 'rating')
+                    ->withCount('ulasanApproved');
+            }
+        ])
+            ->where('user_id', $user_id)->get();
 
         $item = $cart->count();
 
         // dd($cart);
         return view('pages.cart', compact('user_id', 'cart', 'item'));
-    } 
-// stop
+    }
+    // stop
 // menambahkan barang kekeranjang
-        public function addToCart(Request $request, $id)
+    public function addToCart(Request $request, $id)
     {
         // Dapatkan nilai quantity dari input POST
         $quantity = $request->input('quantity', 1); // Default quantity is 1 if not specified
@@ -58,13 +67,13 @@ class CartController extends Controller
 
         return redirect()->back()->with('success', 'Produk berhasil ditambahkan ke keranjang.');
     }
-// stop
+    // stop
 // menambah jumlah barang
     public function incrementQuantity($id)
     {
         $cart = Cart::where('user_id', Auth::id())
-                    ->where('product_variant_id', $id)
-                    ->first();
+            ->where('product_variant_id', $id)
+            ->first();
 
         if ($cart) {
             $variant = ProductVariant::find($id);
@@ -85,13 +94,13 @@ class CartController extends Controller
 
         return redirect()->back()->with('error', 'Item tidak ditemukan');
     }
-// stop
+    // stop
 // mengurangi jumlah barang
     public function decrementQuantity($id)
     {
         $cart = Cart::where('user_id', Auth::id())
-                    ->where('product_variant_id', $id)
-                    ->first();
+            ->where('product_variant_id', $id)
+            ->first();
 
         if ($cart) {
             // Jangan kurangi jika quantity sudah 1
@@ -112,14 +121,14 @@ class CartController extends Controller
 
         return redirect()->back()->with('error', 'Item tidak ditemukan');
     }
-// stop
+    // stop
     public function deleteCart($r)
     {
         // dd(Auth::id(), $r->id);
 
-            Cart::where('user_id', Auth::id())->where('product_variant_id', $r)->delete();
+        Cart::where('user_id', Auth::id())->where('product_variant_id', $r)->delete();
 
-            return redirect()->back()->with('success', 'Produk berhasil dihapus dari keranjang.');
+        return redirect()->back()->with('success', 'Produk berhasil dihapus dari keranjang.');
         // }
     }
 }

@@ -33,14 +33,24 @@
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-default-800">{{ $wishlist->productVariant->product->name }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center gap-3">
+                                        @php
+                                            $product = $wishlist->productVariant->product;
+                                            $avg = $product->averageRating();
+                                            $count = $product->totalReviews();
+                                            $rounded = round($avg * 2) / 2;
+                                        @endphp
                                         <div class="flex items-center gap-2">
-                                            <i class="ti ti-star-filled text-amber-400"></i>
-                                            <i class="ti ti-star-filled text-amber-400"></i>
-                                            <i class="ti ti-star-filled text-amber-400"></i>
-                                            <i class="ti ti-star-filled text-amber-400"></i>
-                                            <i class="ti ti-star-half-filled text-amber-400"></i>
+                                            @for ($i = 1; $i <= 5; $i++)
+                                                @if($i <= floor($rounded))
+                                                    <i class="ti ti-star-filled text-amber-400"></i>
+                                                @elseif($rounded == $i - 0.5)
+                                                    <i class="ti ti-star-half-filled text-amber-400"></i>
+                                                @else
+                                                    <i class="ti ti-star-filled text-default-300"></i>
+                                                @endif
+                                            @endfor
                                         </div>
-                                        <p class="text-default-800 mt-0.5">(4.5)</p>
+                                        <p class="text-default-800 mt-0.5">({{ $count > 0 ? number_format($avg, 1) : 'No reviews' }}@if($count > 0) — {{ $count }}@endif)</p>
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-default-800">Rp {{ number_format($wishlist->productVariant->selling_price, 0, ',', '.') }}</td>

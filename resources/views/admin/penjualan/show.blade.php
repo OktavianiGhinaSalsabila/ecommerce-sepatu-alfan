@@ -13,7 +13,7 @@
                         <h4 class="text-xl font-bold text-default-950">Order #{{ $penjualan->invoice_number }}</h4>
                         <span class="px-3 py-1 rounded-full text-xs font-medium
                             @if($penjualan->status == 'pending') bg-yellow-100 text-yellow-700
-                            @elseif($penjualan->status == 'paid' || $penjualan->status == 'processing') bg-blue-100 text-blue-700
+                            @elseif($penjualan->status == 'processing') bg-blue-100 text-blue-700
                             @elseif($penjualan->status == 'shipped') bg-indigo-100 text-indigo-700
                             @elseif($penjualan->status == 'completed') bg-green-100 text-green-700
                             @elseif($penjualan->status == 'cancelled') bg-red-100 text-red-700
@@ -106,26 +106,62 @@
                         <h4 class="text-lg font-bold text-default-950">Update Status</h4>
                     </div>
                     <div class="p-6">
+                        @if($penjualan->status == 'completed')
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-default-700 mb-2">Status Pesanan</label>
+                                <div class="w-full rounded-lg border border-default-200 bg-green-50 px-4 py-2.5 text-green-700 dark:bg-default-50">
+                                    Completed
+                                </div>
+                                <p class="mt-2 text-xs text-default-500">Status pesanan telah selesai dan tidak dapat diubah lagi.</p>
+                            </div>
+
+                        @elseif($penjualan->status == 'cancelled')
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-default-700 mb-2">Status Pesanan</label>
+                                <div class="w-full rounded-lg border border-default-200 bg-red-50 px-4 py-2.5 text-red-700 dark:bg-default-50">
+                                    Cancelled
+                                </div>
+                                <p class="mt-2 text-xs text-default-500">Alasan pembatalan: {{ $penjualan->alasan }}</p>
+                            </div>
+                        @else
                         <form action="{{ route('penjualan.updateStatus', $penjualan->id) }}" method="POST">
                             @csrf
                             @method('PUT')
                             <div class="mb-4">
                                 <label for="status" class="block text-sm font-medium text-default-700 mb-2">Status Pesanan</label>
-                                <select name="status" id="status" class="w-full rounded-lg border-default-200 focus:ring-primary focus:border-primary dark:bg-default-50">
+                                <select name="status" id="status" class="w-full rounded-lg border-default-200 focus:ring-primary focus:border-primary dark:bg-default-50" onchange="toggleCancellationNote(this.value)">
                                     <option value="pending" {{ $penjualan->status == 'pending' ? 'selected' : '' }}>Pending</option>
-                                    <option value="paid" {{ $penjualan->status == 'paid' ? 'selected' : '' }}>Paid</option>
                                     <option value="processing" {{ $penjualan->status == 'processing' ? 'selected' : '' }}>Processing</option>
                                     <option value="shipped" {{ $penjualan->status == 'shipped' ? 'selected' : '' }}>Shipped</option>
-                                    <option value="completed" {{ $penjualan->status == 'completed' ? 'selected' : '' }}>Completed</option>
                                     <option value="cancelled" {{ $penjualan->status == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                                 </select>
                             </div>
+
+                            <div class="mb-4 {{ $penjualan->status == 'cancelled' ? '' : 'hidden' }}" id="cancellation-note-container">
+                                <label for="alasan" class="block text-sm font-medium text-default-700 mb-2">Alasan Pembatalan <span class="text-red-500">*</span></label>
+                                <textarea name="alasan" id="alasan" rows="3" class="w-full rounded-lg border-default-200 focus:ring-primary focus:border-primary dark:bg-default-50" placeholder="Masukkan alasan pembatalan...">{{ $penjualan->alasan }}</textarea>
+                            </div>
+
                             <button type="submit" class="w-full py-2 px-4 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium">
                                 Update Status
                             </button>
                         </form>
+                        @endif
                     </div>
                 </div>
+
+                <script>
+                    function toggleCancellationNote(status) {
+                        const container = document.getElementById('cancellation-note-container');
+                        if (status === 'cancelled') {
+                            container.classList.remove('hidden');
+                            document.getElementById('alasan').required = true;
+                        } else {
+                            container.classList.add('hidden');
+                            document.getElementById('alasan').required = false;
+                        }
+                    }
+                </script>
 
                 <!-- Shipping Address Card -->
                 <div class="bg-white dark:bg-default-50 rounded-xl shadow-lg border border-default-200 overflow-hidden">

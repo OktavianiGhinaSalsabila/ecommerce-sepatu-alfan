@@ -42,11 +42,11 @@ require __DIR__ . '/auth.php';
 // Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
 
 
-    // Route::get('', [RoutingController::class, 'index'])->name('root');
-    // Route::get('/home', fn()=>view('index'))->name('home');
-    // Route::get('{first}/{second}/{third}', [RoutingController::class, 'thirdLevel'])->name('third');
-    // Route::get('{first}/{second}', [RoutingController::class, 'secondLevel'])->name('second');
-    // Route::get('{any}', [RoutingController::class, 'root'])->name('any');
+// Route::get('', [RoutingController::class, 'index'])->name('root');
+// Route::get('/home', fn()=>view('index'))->name('home');
+// Route::get('{first}/{second}/{third}', [RoutingController::class, 'thirdLevel'])->name('third');
+// Route::get('{first}/{second}', [RoutingController::class, 'secondLevel'])->name('second');
+// Route::get('{any}', [RoutingController::class, 'root'])->name('any');
 // });
 
 Route::prefix('/admin')->middleware(['auth'])->group(function () {
@@ -73,7 +73,7 @@ Route::prefix('/admin')->middleware(['auth'])->group(function () {
     Route::put('pembelian/{pembelian}/update-status', [PembelianController::class, 'updateStatus'])->name('pembelian.updateStatus');
 
     // Pnjualan Routes
-        // Route::get('test', [PenjualanController::class, 'test'])->name('test');
+    // Route::get('test', [PenjualanController::class, 'test'])->name('test');
 
     Route::resource('penjualan', PenjualanController::class);
     Route::put('penjualan/{penjualan}/update-status', [PenjualanController::class, 'updateStatus'])->name('penjualan.updateStatus');
@@ -83,20 +83,26 @@ Route::prefix('/admin')->middleware(['auth'])->group(function () {
     Route::get('ulasan/{id}', [AdminUlasanController::class, 'show'])->name('admin.ulasan.show');
     Route::put('ulasan/{id}/update-status', [AdminUlasanController::class, 'updateStatus'])->name('admin.ulasan.updateStatus');
     Route::delete('ulasan/{id}', [AdminUlasanController::class, 'destroy'])->name('admin.ulasan.destroy');
+
+    // Promotions Routes
+    Route::resource('promotions', \App\Http\Controllers\Admin\PromotionController::class, ['as' => 'admin']);
+    Route::get('promotions/{promotion}/items', [\App\Http\Controllers\Admin\PromotionController::class, 'manageItems'])->name('admin.promotions.items');
+    Route::post('promotions/{promotion}/items', [\App\Http\Controllers\Admin\PromotionController::class, 'storeItem'])->name('admin.promotions.items.store');
+    Route::delete('promotions/{promotion}/items/{item}', [\App\Http\Controllers\Admin\PromotionController::class, 'destroyItem'])->name('admin.promotions.items.destroy');
 });
 
-Route::get('/login', fn()=>view('auth.login'))->name('login');
-Route::get('/auth/logout', fn()=>view('auth.logout'))->name('logout.view');
+Route::get('/login', fn() => view('auth.login'))->name('login');
+Route::get('/auth/logout', fn() => view('auth.logout'))->name('logout.view');
 // Route::get('/', fn()=>view('frontend.home.home'))->name('home');
 
 // navbar
-    Route::get('/', [HomeController::class, 'home'])->name('home');
-    Route::get('produk', [produk::class, 'produk'])->name('produk');
-    Route::get('cart', [CartController::class, 'cart'])->name('cart')->middleware('auth');
-    Route::get('contact', [ContactController::class, 'contact'])->name('contact');
-    Route::get('wishlist', [FavController::class, 'wishlist'])->name('wishlist')->middleware('auth');
-    Route::post('wishlist/add', [FavController::class, 'addToWishlist'])->name('wishlist.add')->middleware('auth');
-    Route::delete('wishlist/remove/{productVariantId}', [FavController::class, 'removeFromWishlist'])->name('wishlist.remove')->middleware('auth');
+Route::get('/', [HomeController::class, 'home'])->name('home');
+Route::get('produk', [produk::class, 'produk'])->name('produk');
+Route::get('cart', [CartController::class, 'cart'])->name('cart')->middleware('auth');
+Route::get('contact', [ContactController::class, 'contact'])->name('contact');
+Route::get('wishlist', [FavController::class, 'wishlist'])->name('wishlist')->middleware('auth');
+Route::post('wishlist/add', [FavController::class, 'addToWishlist'])->name('wishlist.add')->middleware('auth');
+Route::delete('wishlist/remove/{productVariantId}', [FavController::class, 'removeFromWishlist'])->name('wishlist.remove')->middleware('auth');
 
 // profile
 Route::get('profile', [ProfileController::class, 'profile'])->name('profile')->middleware('auth');
@@ -112,6 +118,7 @@ Route::put('password/update', [ProfileController::class, 'updatePassword'])->nam
 
 Route::get('orders', [ProfileController::class, 'orders'])->name('orders')->middleware('auth');
 Route::get('orders/{id}', [ProfileController::class, 'orderDetails'])->name('orders.show')->middleware('auth');
+Route::post('orders/{id}/complete', [ProfileController::class, 'completeOrder'])->name('orders.complete')->middleware('auth');
 Route::post('orders/{id}/payment', [PaymentController::class, 'store'])->name('payment.store')->middleware('auth');
 
 // Ulasan Routes (Frontend)

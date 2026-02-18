@@ -146,12 +146,12 @@
                                     Harga Modal <span class="text-red-500">*</span>
                                 </label>
                                 <div class="relative">
-                                    <span
-                                        class="absolute left-3 top-1/2 -translate-y-1/2 text-default-500 text-sm">Rp</span>
-                                    <input type="number" step="0.01" name="cost_price" id="cost_price"
-                                        value="{{ old('cost_price', intval($variant->cost_price)) }}" required min="0"
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-default-500 text-sm">Rp</span>
+                                    <input type="text" id="cost_price_display"
+                                        value="{{ old('cost_price', $variant->cost_price) ? number_format(old('cost_price', $variant->cost_price), 0, ',', '.') : '' }}" required
                                         class="block w-full rounded-md py-2.5 pl-10 pr-4 text-default-800 text-sm focus:ring-transparent border-default-200 dark:bg-default-50"
-                                        placeholder="0">
+                                        placeholder="0" onkeyup="formatRupiahInput(this, 'cost_price')">
+                                    <input type="hidden" name="cost_price" id="cost_price" value="{{ old('cost_price', intval($variant->cost_price)) }}">
                                 </div>
                                 <p class="mt-1.5 text-xs text-default-500">Harga pembelian/produksi</p>
                             </div>
@@ -161,13 +161,12 @@
                                     Harga Jual <span class="text-red-500">*</span>
                                 </label>
                                 <div class="relative">
-                                    <span
-                                        class="absolute left-3 top-1/2 -translate-y-1/2 text-default-500 text-sm">Rp</span>
-                                    <input type="number" step="0.01" name="selling_price" id="selling_price"
-                                        value="{{ old('selling_price', intval($variant->selling_price)) }}" required
-                                        min="0"
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-default-500 text-sm">Rp</span>
+                                    <input type="text" id="selling_price_display"
+                                        value="{{ old('selling_price', $variant->selling_price) ? number_format(old('selling_price', $variant->selling_price), 0, ',', '.') : '' }}" required
                                         class="block w-full rounded-md py-2.5 pl-10 pr-4 text-default-800 text-sm focus:ring-transparent border-default-200 dark:bg-default-50"
-                                        placeholder="0">
+                                        placeholder="0" onkeyup="formatRupiahInput(this, 'selling_price')">
+                                    <input type="hidden" name="selling_price" id="selling_price" value="{{ old('selling_price', intval($variant->selling_price)) }}">
                                 </div>
                                 <p class="mt-1.5 text-xs text-default-500">Harga untuk dijual ke pelanggan</p>
                             </div>
@@ -305,6 +304,33 @@
                 preview.appendChild(img);
             }
         });
+
+        function formatRupiahInput(input, hiddenId) {
+            let value = input.value.replace(/[^,\d]/g, ''); // Hapus semua karakter kecuali angka dan koma
+            if (!value) {
+                input.value = '';
+                document.getElementById(hiddenId).value = '';
+                return;
+            }
+            
+            // Simpan nilai asli ke hidden input
+            if (hiddenId) {
+                document.getElementById(hiddenId).value = value;
+            }
+
+            let split = value.split(',');
+            let sisa = split[0].length % 3;
+            let rupiah = split[0].substr(0, sisa);
+            let ribuan = split[0].substr(sisa).match(/\d{3}/gi);
+
+            if (ribuan) {
+                separator = sisa ? '.' : '';
+                rupiah += separator + ribuan.join('.');
+            }
+
+            rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
+            input.value = rupiah;
+        }
     </script>
 @endsection
 @endsection

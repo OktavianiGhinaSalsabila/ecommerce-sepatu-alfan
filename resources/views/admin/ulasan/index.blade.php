@@ -5,7 +5,7 @@
         @include('layouts.shared.admin-page-title', ['subtitle' => 'Manajemen', 'title' => 'Ulasan Produk'])
 
         <!-- Filter -->
-        <div class="bg-white dark:bg-default-50 rounded-xl shadow-lg border border-default-200 p-4">
+        {{-- <div class="bg-white dark:bg-default-50 rounded-xl shadow-lg border border-default-200 p-4">
             <form action="{{ route('admin.ulasan.index') }}" method="GET" class="flex flex-wrap gap-4">
                 <div>
                     <select name="status" class="px-4 py-2 border border-default-200 rounded-lg text-sm focus:ring-primary focus:border-primary">
@@ -30,7 +30,7 @@
                     Reset
                 </a>
             </form>
-        </div>
+        </div> --}}
 
         <!-- Table -->
         <div class="bg-white dark:bg-default-50 rounded-xl shadow-lg border border-default-200 overflow-hidden">
@@ -100,7 +100,7 @@
                                         <a href="{{ route('admin.ulasan.show', $ulasan->id) }}"
                                             class="p-2 text-primary hover:bg-primary/10 rounded-lg transition-colors"
                                             title="Lihat Detail">
-                                            <i class="ti ti-eye"></i>
+                                            <i class="ti ti-alert-circle"></i>
                                         </a>
                                         @if($ulasan->status == 'pending')
                                             <form action="{{ route('admin.ulasan.updateStatus', $ulasan->id) }}" method="POST" class="inline">

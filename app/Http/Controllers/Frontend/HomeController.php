@@ -11,13 +11,14 @@ use App\Models\Produk;
 
 class HomeController extends Controller
 {
-    public function home(){
+    public function home()
+    {
         $brands = Brands::all();
-        $produkVariant = ProductVariant::with('variantImage', 'product')
-                        ->where('is_active', 1)
-                        ->orderBy('created_at', 'desc')
-                        ->take(6)
-                        ->get();
-        return view('frontend.home.home', compact('brands','produkVariant'));
+        $produkVariant = ProductVariant::with('variantImage', 'product', 'activePromotionItem')
+            ->where('is_active', 1)
+            ->orderBy('created_at', 'desc')
+            ->take(6)
+            ->get();
+        return view('frontend.home.home', compact('brands', 'produkVariant'));
     }
 }

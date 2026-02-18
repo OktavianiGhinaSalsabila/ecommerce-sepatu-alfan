@@ -9,7 +9,7 @@
         <div class="container">
             <div class="max-w-3xl py-20 lg:py-40">
                 <h3 class="text-[35px] leading-snug font-semibold text-white mb-4">Edisi Special!</h3>
-                <h3 class="text-[40px] leading-snug font-semibold text-white mb-4">Step into Style & Comfort – Free Delivery
+                <h3 class="text-[40px] leading-snug font-semibold text-white mb-4">Step into Style & Comfort - Free Delivery
                     Straight to Your Door!</h3>
                 <p class="text-base/relaxed text-zinc-100">Enjoy the comfort of our stylish sneakers and enjoy the added
                     bonus of free shipping on your order. Perfect every step with premium quality delivered straight to your
@@ -78,10 +78,17 @@
             </div>
             <div class="grid md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-6 mt-5">
                 @foreach ($produkVariant as $item)
-                    <div
-                        class="border border-default-200 rounded-xl overflow-hidden duration-500 hover:border-primary relative">
+                    <div class="border border-default-200 rounded-xl overflow-hidden duration-500 hover:border-primary relative">
                         <div class="p-4">
                             <div class="relative">
+                                {{-- Badge Promo 12.12 --}}
+                                @if($item->activePromotionItem)
+                                    <div class="absolute top-0 start-0 z-10">
+                                        <span class="inline-flex items-center gap-1.5 py-1 px-4 rounded-lg text-sm font-bold bg-red-600 text-white shadow-lg shadow-red-500/30">
+                                            {{ $item->activePromotionItem->promotion->name }}
+                                        </span>
+                                    </div>
+                                @endif
                                 <img src="{{ $item->variantImage->first() ? asset('storage/' . $item->variantImage->first()->image_path) : asset('images/no-image.png') }}" alt="" class="w-full h-full">
                             </div>
                         </div>
@@ -97,24 +104,30 @@
                                     <span
                                         class="h-5 w-5 inline-flex items-center justify-center bg-primary text-white rounded-full"><i
                                             class="ti ti-star-filled text-sm"></i></span>
-                                    <span class="text-sm text-default-950 from-inherit">4.5</span>
+                                    @php
+                                    $avg = $item->product->averageRating();
+                                    $count = $item->product->totalReviews();
+                                @endphp
+                                <span class="text-sm text-default-950 from-inherit">{{ $count > 0 ? number_format($avg, 1) : 'No reviews' }}</span>
+                                @if($count > 0)
+                                    <span class="text-xs text-default-400 ms-1">({{ $count }})</span>
+                                @endif
                                 </span>
-
-                                {{-- <div class="relative z-10 inline-flex justify-between border border-default-200 p-1 rounded-full" data-hs-input-number>
-                            <button class="shrink bg-default-200 text-default-800 rounded-full h-6 w-6 text-sm inline-flex items-center justify-center" type="button" data-hs-input-number-decrement>
-                                <i class="ti ti-minus"></i>
-                            </button>
-                            <input type="number" class="w-8 border-0 text-sm text-center text-default-800 focus:ring-0 p-0 bg-transparent" value="1" data-hs-input-number-input>
-                            <button class="shrink bg-default-200 text-default-800 rounded-full h-6 w-6 text-sm inline-flex items-center justify-center" type="button" data-hs-input-number-increment>
-                                <i class="ti ti-plus"></i>
-                            </button>
-                        </div> --}}
                             </div>
                             <form action="{{ route('addtocart', $item->id) }}" method="POST">
                                 @csrf
                                 <div class="flex items-center justify-between gap-2">
-                                    <h4 class="font-semibold text-xl text-primary"> Rp
-                                        {{ number_format($item->selling_price, 0, ',', '.') }}</h4>
+                                    <div class="flex flex-col">
+                                        @if($item->activePromotionItem)
+                                            <span class="text-xs text-default-400 line-through">Rp {{ number_format($item->selling_price, 0, ',', '.') }}</span>
+                                            <h4 class="font-bold text-red-600 text-lg">
+                                                Rp {{ number_format($item->activePromotionItem->discount_price, 0, ',', '.') }}
+                                            </h4>
+                                        @else
+                                            <h4 class="font-semibold text-xl text-primary"> Rp
+                                            {{ number_format($item->selling_price, 0, ',', '.') }}</h4>
+                                        @endif
+                                    </div>
                                     <button
                                         class="shrink flex items-center justify-center rounded-lg bg-primary/20 text-primary px-6 py-2.5 text-center text-sm font-medium shadow-sm transition-all duration-200 hover:bg-primary hover:text-white relative z-10">
                                         <i class="ti ti-shopping-bag text-xl me-2"></i>

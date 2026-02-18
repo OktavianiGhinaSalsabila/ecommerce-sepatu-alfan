@@ -13,6 +13,7 @@ class PaymentController extends Controller
 {
     public function store(Request $request, $id)
     {
+        //saat user mengupload bukti pembayaran..
         $request->validate([
             'proof_image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
             'bank_name' => 'required|string',
@@ -23,11 +24,11 @@ class PaymentController extends Controller
 
         if ($request->hasFile('proof_image')) {
             $path = $request->file('proof_image')->store('payments', 'public');
-
+//mencatat
             Pembayaran::create([
                 'penjualan_id' => $penjualan->id,
                 'payment_method' => 'Bank Transfer (' . $request->bank_name . ' - ' . $request->account_name . ')',
-                'amount' => $penjualan->total_amount,
+                'amount' => $penjualan->total_amount, //jumlah bayar
                 'status' => 'pending', // Waiting for admin approval
                 'payment_date' => now(),
                 'proof_image' => $path,

@@ -108,7 +108,7 @@
                                         <a href="{{ route('penjualan.show', $item->id) }}"
                                             class="p-2 rounded-full bg-primary-50 text-primary-600 hover:bg-primary-100 transition-colors"
                                             title="Lihat Detail">
-                                            <i class="ti ti-eye text-lg"></i>
+                                            <i class="ti ti-alert-circle text-lg"></i>
                                         </a>
                                     </div>
                                 </td>

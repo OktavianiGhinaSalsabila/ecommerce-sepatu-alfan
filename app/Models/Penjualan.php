@@ -23,6 +23,7 @@ class Penjualan extends Model
         'shipping_courier',
         'shipping_receipt_number',
         'notes',
+        'alasan',
     ];
 
     public function user()

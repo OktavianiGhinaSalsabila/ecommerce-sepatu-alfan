@@ -11,21 +11,38 @@ use App\Models\Penjualan;
 
 class ProfileController extends Controller
 {
-    public function profile(){
+    public function profile()
+    {
         return view('account.profile');
     }
 
-    public function orders(){
+    public function orders()
+    {
         $orders = Penjualan::with('details')->where('user_id', Auth::id())->orderBy('created_at', 'desc')->get();
         return view('account.order-list', compact('orders'));
     }
 
-    public function orderDetails($id){
+    public function orderDetails($id)
+    {
         $order = Penjualan::with(['details.productVariant.product', 'details.productVariant.variantImage', 'address', 'payment'])->where('user_id', Auth::id())->findOrFail($id);
         return view('account.order-details', compact('order'));
     }
 
-    public function alamat(){
+    public function completeOrder($id)
+    {
+        $order = Penjualan::where('user_id', Auth::id())->findOrFail($id);
+
+        if ($order->status == 'shipped') {
+            $order->status = 'completed';
+            $order->save();
+            return redirect()->back()->with('success', 'Pesanan telah diselesaikan.');
+        }
+
+        return redirect()->back()->with('error', 'Pesanan tidak dapat diselesaikan saat ini.');
+    }
+
+    public function alamat()
+    {
         $addresses = AlamatUser::where('user_id', Auth::id())->get();
         return view('account.address.address', compact('addresses'));
     }
@@ -94,7 +111,8 @@ class ProfileController extends Controller
         return redirect()->back()->with('success', 'Primary address updated successfully.');
     }
 
-    public function setting(){
+    public function setting()
+    {
         return view('account.settings');
     }
 

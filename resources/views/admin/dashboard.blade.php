@@ -383,7 +383,7 @@
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
                                             <a href="{{ route('penjualan.show', $order->id) }}" class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all duration-200" title="Detail">
-                                                <i class="ti ti-eye text-lg"></i>
+                                                <i class="ti ti-alert-circle text-lg"></i>
                                             </a>
                                         </td>
                                     </tr>
