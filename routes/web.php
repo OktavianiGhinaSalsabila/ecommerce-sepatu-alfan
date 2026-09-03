@@ -60,6 +60,7 @@ Route::prefix('/admin')->middleware(['auth'])->group(function () {
     Route::resource('suppliers', SupplierController::class);
     Route::resource('pelanggan', PelangganController::class);
     Route::resource('users', UserController::class);
+    Route::get('penjualan/export', [PenjualanController::class, 'export'])->name('penjualan.export');
 
     // Product Variants Routes
     Route::get('produk/{product}/variants/create', [ProductVariantController::class, 'create'])->name('produk.variants.create');

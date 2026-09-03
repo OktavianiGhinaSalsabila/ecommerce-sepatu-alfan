@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Penjualan;
 use Illuminate\Http\Request;
+use App\Exports\PenjualanExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PenjualanController extends Controller
 {
@@ -47,4 +49,9 @@ class PenjualanController extends Controller
         $penjualan = Penjualan::with(['user', 'details.productVariant.product', 'details.productVariant.variantImage', 'address', 'payment'])->findOrFail($id);
         return view('admin.penjualan.show', compact('penjualan'));
     }
+
+    public function export()
+{
+    return Excel::download(new PenjualanExport, 'laporan-penjualan-' . now()->format('Ymd-His') . '.xlsx');
+}
 }

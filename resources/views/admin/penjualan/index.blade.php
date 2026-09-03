@@ -14,6 +14,17 @@
                         <h4 class="text-xl font-bold text-default-950">Daftar Penjualan</h4>
                         <p class="text-sm text-default-600 mt-1">Kelola penjualan</p>
                     </div>
+
+                    <div class="flex items-center gap-3">
+    <a href="{{ route('penjualan.export') }}"
+        class="relative overflow-hidden py-2.5 pe-6 ps-12 inline-flex items-center justify-center font-semibold align-middle duration-500 text-sm text-center bg-primary-600 text-white rounded-full hover:bg-primary-700">
+        <span
+            class="absolute top-1/2 -translate-y-1/2 start-0 h-full w-10 rounded-full inline-flex items-center justify-center bg-white/20 text-white me-3">
+            <i class="ti ti-file-export text-xl"></i>
+        </span>
+        Import Laporan
+    </a>
+</div>
                     {{-- <div class="flex items-center gap-3">
                         <a href="{{ route('pembelian.create') }}"
                             class="relative overflow-hidden py-2.5 pe-6 ps-12 inline-flex items-center justify-center font-semibold align-middle duration-500 text-sm text-center bg-primary-600 text-white rounded-full hover:bg-primary-700">
